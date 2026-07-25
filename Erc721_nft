@@ -1,0 +1,90 @@
+
+class TokenDoesNotExistError(Exception):
+    pass
+
+
+class NotOwnerError(Exception):
+    pass
+
+
+class ERC721Token:
+    def __init__(self, name, symbol):
+        self.name = name
+        self.symbol = symbol
+        self.owners = {}
+        self.token_metadata = {}
+        self._next_token_id = 1
+
+   
+    def mint(self, to_address, metadata_uri):
+        token_id = self._next_token_id
+        self.owners[token_id] = to_address
+        self.token_metadata[token_id] = metadata_uri
+        self._next_token_id += 1
+        return token_id
+
+    def ownerOf(self, token_id):
+        if token_id not in self.owners:
+            raise TokenDoesNotExistError(f"Token #{token_id} does not exist.")
+        return self.owners[token_id]
+
+    def tokenURI(self, token_id):
+        if token_id not in self.token_metadata:
+            raise TokenDoesNotExistError(f"Token #{token_id} does not exist.")
+        return self.token_metadata[token_id]
+
+ 
+
+    def transfer(self, sender, receiver, token_id):
+        current_owner = self.ownerOf(token_id) 
+
+        if current_owner != sender:
+            raise NotOwnerError(f"{sender} does not own Token #{token_id} (owned by {current_owner}).")
+
+        self.owners[token_id] = receiver
+        return True
+
+
+
+    def display_token(self, token_id):
+        owner = self.ownerOf(token_id)
+        metadata = self.tokenURI(token_id)
+        print(f"Token #{token_id} , Owner: {owner} , Metadata: {metadata}")
+
+if __name__ == "__main__":
+    BOB = "0xBob"
+    ALICE = "0xAlice"
+
+    nft = ERC721Token(name="ClarityBetween", symbol="CBLF")
+
+
+    token1 = nft.mint(BOB, "metadata/CB001.json")
+    token2 = nft.mint(BOB, "metadata/CB002.json")
+
+    print(f"Minted {nft.name} ({nft.symbol}) collection\n")
+    print("Ownership after minting:")
+    nft.display_token(token1)
+    nft.display_token(token2)
+    print()
+
+
+    print(f"Bob transfers Token #{token1} to Alice")
+    nft.transfer(BOB, ALICE, token1)
+    print("Ownership after transfer:")
+    nft.display_token(token1)
+    nft.display_token(token2)
+    print()
+
+
+    print(f"Alice tries to transfer Token #{token2} (owned by Bob, should fail)")
+    try:
+        nft.transfer(ALICE, BOB, token2)
+    except NotOwnerError as e:
+        print(f"Transfer rejected: {e}\n")
+
+
+    print("Checking owner of Token #999 (never minted, should fail)")
+    try:
+        nft.ownerOf(999)
+    except TokenDoesNotExistError as e:
+        print(f"Lookup rejected: {e}")
