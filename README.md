@@ -2,7 +2,7 @@
 
 Most token systems are built to prove *how much* something is worth. This one is built to prove *which one* something is.
 
-That's the entire premise of ERC-721: instead of a balance, every asset gets its own identity — a `token_id` that can never be split, duplicated, or exchanged 1-for-1 with another. This project is a from-scratch simulation of that standard: minting unique assets, proving ownership, and linking each one to descriptive data that lives outside the chain itself.
+That's the entire premise of ERC-721: instead of a balance, every asset gets its own identity a `token_id` that can never be split, duplicated, or exchanged 1-for-1 with another. This project is a from-scratch simulation of that standard: minting unique assets, proving ownership, and linking each one to descriptive data that lives outside the chain itself.
 
 No Solidity, no live deployment, the same logic ERC-721 enforces on Ethereum, written as plain Python you can read top to bottom in a few minutes.
 
